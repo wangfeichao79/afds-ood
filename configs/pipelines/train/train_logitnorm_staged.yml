@@ -1,0 +1,44 @@
+# configs/pipelines/train/train_logitnorm_staged.yml
+exp_name: "'@{dataset.name}'_'@{network.name}'_logitnorm_staged_e'@{optimizer.num_epochs}'_lr'@{optimizer.lr}'_tau'@{trainer.trainer_args.tau}'_start'@{trainer.trainer_args.start_epoch}'_'@{mark}'/s'@{seed}'"
+output_dir: ./results/
+save_output: True
+merge_option: default
+mark: default
+seed: 0
+
+num_gpus: 1
+num_workers: 8
+num_machines: 1
+machine_rank: 0
+
+preprocessor:
+  name: base
+
+pipeline:
+  name: train
+
+trainer:
+  name: logitnorm_staged  # 修改为新的训练器名称
+  trainer_args:
+    tau: 1
+    start_epoch: 0  # 前20个epoch不使用LogitNorm
+  save_freq: 10
+  checkpoint_freq: 20
+
+evaluator:
+  name: base
+
+optimizer:
+  name: sgd
+  num_epochs: 100
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  scheduler:
+    name: MultiStepLR
+    milestones: [50, 75]
+    gamma: 0.1
+
+recorder:
+  name: base
+  save_all_models: False

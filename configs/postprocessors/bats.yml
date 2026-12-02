@@ -1,0 +1,7 @@
+postprocessor:
+  name: bats
+  postprocessor: bats
+  postprocessor_args:
+    lam: 0.6  # BATS特有的缩放系数参数
+input_dim: 3
+num_classes: 64

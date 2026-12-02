@@ -1,0 +1,38 @@
+# MaxLogit 后处理器专用网络配置
+# 文件路径: configs/networks/maxlogit_network.yml
+# 说明: 为MaxLogit后处理器提供标准分类网络配置
+
+network:
+  # 网络名称标识
+  name: maxlogit_classifier
+  
+  # 基础网络参数
+  num_classes: '@{dataset.num_classes}'          # 类别数，从数据集配置继承
+  image_size: '@{dataset.image_size}'            # 输入图像尺寸，从数据集配置继承
+  pretrained: True                              # 使用预训练权重，确保特征提取质量
+  checkpoint: 'results/checkpoints/imagenet_res50_acc76.10.pth'  # 预训练权重路径
+  num_gpus: '@{num_gpus}'                       # GPU数量，从全局配置继承
+  
+  # 网络架构配置
+  architecture:
+    name: resnet50                              # 使用ResNet50作为基础架构
+    variant: 'standard'                         # 架构变体：standard, wide, etc.
+    use_pretrained_features: True               # 使用预训练特征提取器
+    
+  # 特征提取设置（适用于Logit生成）
+  feature_extraction:
+    freeze_backbone: False                      # 是否冻结骨干网络（微调时有用）
+    feature_dim: 2048                           # ResNet50最终特征维度
+    normalization: 'imagenet'                   # 图像归一化标准
+    
+  # 输出层配置（关键：影响Logit质量）
+  classifier:
+    type: 'linear'                             # 分类器类型：linear, mlp, etc.
+    bias: True                                 # 是否使用偏置项
+    initialization: 'kaiming'                  # 权重初始化方法
+    
+  # 优化相关参数（如果涉及微调）
+  optimization:
+    learning_rate: 0.001                       # 学习率（如果微调）
+    weight_decay: 0.0001                       # 权重衰减
+    batch_size: 64                             # 批处理大小

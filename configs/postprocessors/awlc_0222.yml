@@ -1,0 +1,128 @@
+# OpenMIBOOD增强版SCALE-AWLC融合后处理器配置
+# 参考MedOOD正确配置进行修改
+
+dataset:
+  name: 'cifar10'
+  batch_size: 200
+  num_workers: 4
+  root: './data'
+
+model:
+  name: 'resnet18'
+  pretrained: true
+  num_classes: 10
+
+postprocessor:
+  name: 'awlc'  # 修改：使用完整名称
+
+  # === SCALE论文参数 === [修正值]
+  percentile: 0.9  # 从0.75修正为0.85
+  scaling_factor: 0.8 # 从0.1修正为0.85
+
+  # === AWLC核心参数 === [修正值]
+  logitgap_top_n: 1  # 从3修正为5
+  weight_threshold: 17 # 从15修正为17
+  weight_beta: 2  # 从1修正为2
+  normalize_logits: false
+
+  deterministic:
+    enable: true
+    random_seed: 42
+    force_deterministic: true
+    cudnn_deterministic: true
+    cudnn_benchmark: false
+    # === 融合机制参数 === [关键修正]
+  use_scale_mechanism: true
+  fusion_weight: 0.4
+  adaptive_fusion: true  # 从false修正为true
+
+  # === 方差调整参数 === [增强稳定性]
+  variance_beta: 0.28
+  adaptive_variance_beta: true  # 从false修正为true
+  min_variance_beta: 0.1
+  max_variance_beta: 0.5
+
+  # === 统计特征权重 === [保持与MedOOD一致]
+  statistic_weights:
+    std_weight: 0.1
+    skew_weight: 0.3
+    kurtosis_weight: 0.3
+
+  # === 置信度调整参数 ===
+  confidence_threshold_low: 0.3
+  confidence_threshold_high: 0.7
+  low_confidence_boost: 1.5
+  high_confidence_reduce: 0.5
+
+  # === 网络钩子配置 === [增强兼容性]
+  hook_settings:
+    penultimate_layer_detection: 'auto'
+    custom_layer_name: 'features'
+    activation_cache_size: 1000
+    flatten_activations: true
+    expected_dimensions: 2
+    compatibility:
+      support_convolutional_activations: true
+      auto_flatten_features: true
+
+  # === 性能优化配置 ===
+  performance:
+    enable_batch_processing: true
+    batch_size: 32
+    enable_memory_cache: true
+    cache_size: 1000
+
+  # === 特定场景优化 === [新增缺失配置]
+  scenario_optimization:
+    near_ood:
+      enable_near_ood_boost: true
+      near_ood_detection_threshold: 0.6
+      scale_weight_boost: 0.9
+    far_ood:
+      enable_far_ood_focus: true
+      awlc_weight_boost: 1.3
+    boundary_samples:
+      enable_boundary_refinement: true
+      boundary_margin: 0.1
+      refinement_iterations: 3
+
+  # === 兼容性配置 ===
+  compatibility:
+    support_legacy_models: true
+    auto_detect_output_type: true
+    framework_support: ['pytorch']
+
+  # === 调试配置 ===
+  debug:
+    enable_debug: true
+    log_frequency: 100
+    sample_statistics: true
+    log_level: 'INFO'
+    save_debug_data: false
+
+  # === 超参数搜索范围 === [修正范围]
+  hyperparameter_search:
+    percentile_range:
+      start: 0.7
+      end: 0.95
+      step: 0.05
+    scaling_factor_range:
+      start: 0.5
+      end: 2.0
+      step: 0.1
+    weight_threshold_range:
+      start: 4.0
+      end: 8.0
+      step: 0.5
+    weight_beta_range:
+      start: 1.0
+      end: 5.0
+      step: 0.5
+    fusion_weight_range:
+      start: 0.2
+      end: 0.8
+      step: 0.1
+    variance_beta_range:
+      start: 0.08
+      end: 0.5
+      step: 0.05

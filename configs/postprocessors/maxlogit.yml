@@ -1,0 +1,22 @@
+# maxlogit.yml
+# Configuration for MaxLogit postprocessor
+# Based on the MaxLogit method for OOD detection
+
+postprocessor:
+  name: "MaxLogit"
+  # Additional arguments for the postprocessor
+  postprocessor_args:
+    temperature: 1.0  # Optional temperature scaling
+  # Dataset-specific settings (adjust based on your dataset)
+  dataset:
+    name: "midog"  # Example dataset, change as needed
+    num_classes: 10   # Adjust based on actual number of classes
+
+# Optional: Training and evaluation settings
+train:
+  batch_size: 128
+  num_workers: 4
+
+eval:
+  batch_size: 100
+  num_workers: 4

@@ -1,0 +1,51 @@
+# MIDOG Dataset Training Configuration
+data:
+  root: "./midog"
+  train_domain: "1a"  # Domain 1a for ID training
+  val_domain: "1a"    # Domain 1a for validation
+
+  # Domain mapping (from your table)
+  domain_types:
+    ID: ["1a"]
+    CS_ID: ["1b", "1c"]
+    Near_OOD: ["2", "3", "4", "5", "6a", "6b", "7"]
+    Far_OOD: ["ccagt", "fnac2019"]
+
+model:
+  name: "resnet18"
+  pretrained: true
+  num_classes: 2
+
+training:
+  method: "logitnorm"
+  num_epochs: 100
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: "AdamW"
+  scheduler: "CosineAnnealingLR"
+
+logitnorm:
+  tau: 0.5  # Temperature parameter
+
+data_augmentation:
+  train:
+    resize: [256, 256]
+    random_crop: [224, 224]
+    random_horizontal_flip: true
+    random_vertical_flip: true
+    random_rotation: 10
+    color_jitter:
+      brightness: 0.1
+      contrast: 0.1
+      saturation: 0.1
+      hue: 0.05
+
+  val:
+    resize: [224, 224]
+
+output:
+  save_dir: "./results/midog_logitnorm"
+  tensorboard_dir: "./logs/midog_logitnorm"
+  best_model_name: "midog_classifier_best.pth"
+  final_model_name: "midog_classifier_final.pth"

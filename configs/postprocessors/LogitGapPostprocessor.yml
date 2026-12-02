@@ -1,0 +1,19 @@
+# config.py 中的相关配置
+# LogitGapPostprocessor Configuration
+# Based on the paper "Revisiting Logit Distributions for Reliable Out-of-Distribution Detection"
+
+postprocessor:
+  name: "LogitGapPostprocessor"
+
+  logitgap_top_n: 3
+  logitgap_adaptive: false
+  temperature: 1.0
+
+  # Optional parameters
+  save_dir: "./output"
+  method: "LogitGapPostprocessor"
+
+  # Dataset specific settings
+  dataset:
+    name: "midog"
+    num_classes: 200

@@ -1,0 +1,38 @@
+postprocessor:
+  name: 'enhancedawlc'
+
+  # SCALE机制参数（优化版）
+  use_scale_mechanism: true
+  percentile: 0.85
+  scaling_factor: 0.75
+  mean_beta: 0.5  # 修改这个值
+  mean_boost: 1.5
+  enable_mean_adjustment: True
+  # AWLC核心参数（关键修复）
+  weight_threshold: .0
+  weight_beta: 1.0
+  logitgap_top_n: 6
+
+  # 融合参数（优化平衡）
+  fusion_weight: 0.45
+  adaptive_fusion: true
+
+  # 置信度调整参数（优化版）
+  confidence_threshold_low: 0.2
+  confidence_threshold_high: 0.8
+  low_confidence_boost: 1.2
+  high_confidence_reduce: 0.8
+
+  # 性能优化配置（新增）
+  performance:
+    enable_adaptive_adjustment: true
+    adjustment_frequency: 100
+    min_score_std: 0.05
+    target_score_mean: 0.7
+
+  # 调试和验证配置
+  debugging:
+    enable_parameter_tracing: true
+    log_parameter_usage: true
+    validate_parameter_impact: true
+    parameter_validation_frequency: 10

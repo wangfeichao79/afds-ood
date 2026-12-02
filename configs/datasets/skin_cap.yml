@@ -1,0 +1,45 @@
+# configs/datasets/skin_cap.yml
+name: 'skin_cap'
+num_classes: 19  # SkinCAP 有 19 个样本类型类别
+data_dir: 'data/skin_cap'
+
+id_datasets:
+  skincap_id:
+    name: "Skincap_ID"
+    split: "test"
+    data_dir: "data/skincap/id_test"
+
+ood_datasets:
+  - name: "Skincap_OOD"
+    data_dir: "data/skincap/ood"
+  - name: "DDI"  # 外部皮肤病数据集
+    data_dir: "data/external/DDI"
+# 数据预处理
+img_size: 224
+transform:
+  train:
+    Resize: [256, 256]
+    RandomResizedCrop: [224, 224]
+    RandomHorizontalFlip: true
+    ColorJitter: [0.2, 0.2, 0.2, 0.1]
+    ToTensor: true
+    Normalize:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+  val:
+    Resize: [256, 256]
+    CenterCrop: [224, 224]
+    ToTensor: true
+    Normalize:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+  test:
+    Resize: [256, 256]
+    CenterCrop: [224, 224]
+    ToTensor: true
+    Normalize:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+
+# 输出目录
+output_dir: 'results/skin_cap'
